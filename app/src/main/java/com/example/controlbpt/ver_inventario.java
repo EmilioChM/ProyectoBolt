@@ -21,6 +21,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 public class ver_inventario extends AppCompatActivity {
 
@@ -53,7 +55,7 @@ public class ver_inventario extends AppCompatActivity {
             return insets;
         });
     }
-
+    // Método para cargar el inventario desde la API
     private void cargarInventario() {
         String url = "http://10.0.2.2:3000/api/inventario";
 
@@ -74,6 +76,10 @@ public class ver_inventario extends AppCompatActivity {
                             Producto producto = new Producto(nombre, codigo, cantidad, valor);
                             listaProductos.add(producto);
                         }
+
+                        // Cambia la lista a orden alfabético
+                        Collections.sort(listaProductos, Comparator.comparing(Producto::getNombre_producto));
+
                         adapter.notifyDataSetChanged();
 
                     } catch (JSONException e) {
@@ -86,4 +92,6 @@ public class ver_inventario extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 }
+
+
 

@@ -40,7 +40,7 @@ public class ingresarCodigoRecuperacion extends AppCompatActivity {
             finish();
         });
     }
-
+    //se crea la actividad para validar el codigo
     private void validarCodigo() {
         String email = etCorreoRecuperacion.getText().toString().trim();
         String codigo = etCodigoRecuperacion.getText().toString().trim();

@@ -14,30 +14,32 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="100dp"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="60dp"
         android:layout_marginEnd="100dp"
         android:fontFamily="@font/montserrat_extrabold"
         android:text="Productos"
         android:textAlignment="center"
         android:textColor="#FFFFFF"
         android:textSize="20sp"
+        app:layout_constraintBottom_toTopOf="@+id/tvDescripcion"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.15" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_inventario"
-        android:layout_width="360dp"
-        android:layout_height="505dp"
+        android:layout_width="305dp"
+        android:layout_height="358dp"
         android:layout_marginStart="30dp"
         android:layout_marginEnd="30dp"
-        android:background="#FFFEFE"
-        android:textColor="#FFFFFF"
+        android:background="@android:color/transparent"
         app:layout_constraintBottom_toTopOf="@id/bt_volver_al_inicio2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_inventario" />
+        app:layout_constraintTop_toBottomOf="@id/tv_inventario"
+        app:layout_constraintVertical_bias="0.75" />
 
     <Button
         android:id="@+id/bt_volver_al_inicio2"
@@ -49,8 +51,26 @@
         android:text="Volver"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/recycler_inventario"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.869" />
+
+    <TextView
+        android:id="@+id/tvDescripcion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="100dp"
+        android:layout_marginEnd="100dp"
+        android:fontFamily="@font/montserrat"
+        android:text="A continuacion una lista con los productos en stock, con su respectivo nombre, código, cantidad y valor unitario"
+        android:textAlignment="center"
+        android:textColor="#FFFFFF"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.163" />
 </androidx.constraintlayout.widget.ConstraintLayout>

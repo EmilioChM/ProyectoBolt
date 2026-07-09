@@ -60,7 +60,7 @@ public class ing_producto_manual extends AppCompatActivity {
         // Botón guardar
         btGuardar.setOnClickListener(v -> guardarProducto());
     }
-
+    //se crea la actividad para seleccionar la fecha
     private void mostrarDatePicker() {
         final Calendar calendario = Calendar.getInstance();
         int año = calendario.get(Calendar.YEAR);
@@ -74,7 +74,7 @@ public class ing_producto_manual extends AppCompatActivity {
                 }, año, mes, dia);
         datePickerDialog.show();
     }
-
+    //se crea la actividad para guardar el producto
     private void guardarProducto() {
         String fecha = etFechaIngreso.getText().toString().trim();
         String codigo = etCodigo.getText().toString().trim();

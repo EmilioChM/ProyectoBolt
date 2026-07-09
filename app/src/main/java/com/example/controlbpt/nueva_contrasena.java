@@ -14,7 +14,7 @@ import com.android.volley.toolbox.Volley;
 
 import java.util.HashMap;
 import java.util.Map;
-
+//en esta actividad el usuario actualiza su contraseña
 public class nueva_contrasena extends AppCompatActivity {
 
     private EditText etNuevaContrasena, etConfirmarContrasena;
@@ -50,9 +50,9 @@ public class nueva_contrasena extends AppCompatActivity {
             cambiarContrasena(nueva);
         });
     }
-
+    //se crea la actividad para cambiar la contraseña
     private void cambiarContrasena(String nuevaContrasena) {
-        String url = "http://10.0.2.2:3000/api/cambiar-contrasena"; // Cambia por tu IP si es necesario
+        String url = "http://10.0.2.2:3000/api/cambiar-contrasena";
 
         StringRequest request = new StringRequest(Request.Method.POST, url,
                 response -> {

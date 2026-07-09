@@ -19,7 +19,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-
 public class MainActivity extends AppCompatActivity {
 
     @Override
@@ -27,12 +26,12 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
         EditText etUser = findViewById(R.id.et_user);
         EditText etPass = findViewById(R.id.et_pass);
         Button btIngresar = findViewById(R.id.bt_Ingresar);
         Button bt_pass = findViewById(R.id.bt_pass);
         Button bt_crear_user = findViewById(R.id.bt_crear_user);
-
 
         btIngresar.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -63,12 +62,29 @@ public class MainActivity extends AppCompatActivity {
 
                         int responseCode = conn.getResponseCode();
                         if (responseCode == 200) {
+                            // Leer respuesta JSON
+                            java.io.InputStream is = conn.getInputStream();
+                            java.util.Scanner s = new java.util.Scanner(is).useDelimiter("\\A");
+                            String result = s.hasNext() ? s.next() : "";
+
+                            JSONObject jsonResponse = new JSONObject(result);
+                            JSONObject usuarioJson = jsonResponse.getJSONObject("usuario");
+                            String rol = usuarioJson.getString("rol");
+                            int idUsuario = usuarioJson.getInt("id");
+
                             runOnUiThread(() -> {
-                                Intent intent = new Intent(MainActivity.this, home.class);
+                                Intent intent;
+                                if (rol.equalsIgnoreCase("admin")) {
+                                    intent = new Intent(MainActivity.this, HomeAdmin.class);
+                                } else {
+                                    intent = new Intent(MainActivity.this, home.class);
+                                }
                                 intent.putExtra("usuario", usuario);
+                                intent.putExtra("id", idUsuario);
                                 startActivity(intent);
                                 finish();
                             });
+
                         } else {
                             runOnUiThread(() -> Toast.makeText(MainActivity.this, "Credenciales inválidas", Toast.LENGTH_SHORT).show());
                         }
@@ -82,26 +98,17 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        bt_pass.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, Recuperar_contrasena.class);
-                startActivity(intent);
-            }
+        bt_pass.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, Recuperar_contrasena.class);
+            startActivity(intent);
         });
 
-
-        bt_crear_user.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, crear_user.class);
-                startActivity(intent);
-            }
+        bt_crear_user.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, crear_user.class);
+            startActivity(intent);
         });
 
-
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.bt_vender), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.bt_Ingresar), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;

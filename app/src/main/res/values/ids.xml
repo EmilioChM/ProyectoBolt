@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="spinner_periodo" type="id" />
+    <item name="spinner_mes" type="id" />
+    <item name="spinner_anio" type="id" />
+    <item name="bt_generar" type="id" />
+    <item name="layout_informes" type="id" />
+    <item name="tv_informe" type="id" />
+    <item name="etValorProducto" type="id" />
+    <item name="etCantidadProducto" type="id" />
+    <item name="etCodigoProducto" type="id" />
+    <item name="etNombreProducto" type="id" />
+    <item name="btGuardar" type="id" />
+    <item name="btCancelar" type="id" />
+</resources>

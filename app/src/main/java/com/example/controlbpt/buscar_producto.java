@@ -1,5 +1,5 @@
 package com.example.controlbpt;
-// Librerias
+
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
@@ -19,13 +19,13 @@ import java.util.ArrayList;
 
 public class buscar_producto extends AppCompatActivity {
 
-    //Variables globales
     RecyclerView recyclerVentas;
     Button bt_volver_al_inicio;
     ArrayList<VentaResumen> listaVentas;
     VentaResumenAdapter adapter;
-
-    // Carga la actividad desde el archivo xml
+    //Esta actividad es el historial de ventas, lo deje como buscar producto porque
+    //ocurrireron algunos problemas con otras actividades al intentar cambiar el nombre
+    //Carga la actividad desde el archivo xml
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -42,7 +42,7 @@ public class buscar_producto extends AppCompatActivity {
 
         bt_volver_al_inicio.setOnClickListener(v -> finish()); //regresa a la actividad anterior
 
-        obtenerHistorialVentas(); //obtiene el historial de ventas
+        obtenerHistorialVentas();
     }
 
     private void obtenerHistorialVentas() { //obtiene el historial de ventas
@@ -66,12 +66,12 @@ public class buscar_producto extends AppCompatActivity {
                             ));
                         }
                         adapter.notifyDataSetChanged();
-                    } catch (JSONException e) { //en caso de que el JSON sea invalido muestra el tipo de error o algun error de conección
+                    } catch (JSONException e) { //en caso de que el JSON sea invalido muestra el tipo de error o algun error de conexión
                         e.printStackTrace();
                         Toast.makeText(this, "Error: JSON inválido", Toast.LENGTH_LONG).show();
                     }
                 },
-                error -> {
+                error -> { //en caso de que la solicitud falle muestra el tipo de error o algun error de conexión
                     error.printStackTrace();
                     Toast.makeText(this, "Error al obtener historial: " + error.getMessage(), Toast.LENGTH_LONG).show();
                 }
@@ -91,7 +91,7 @@ public class buscar_producto extends AppCompatActivity {
                         for (int i = 0; i < productos.length(); i++) { //Recorre los productos y crea una cadena tipo lista con los detalles
                             JSONObject p = productos.getJSONObject(i);
                             detalles.append("• ")
-                                    .append(p.getString("nombre"))
+                                    .append(p.getString("nombre_producto"))  // Cambiado a "nombre_producto"
                                     .append(" x")
                                     .append(p.getInt("cantidad"))
                                     .append(" - $")
@@ -111,7 +111,8 @@ public class buscar_producto extends AppCompatActivity {
                 },
                 error -> Toast.makeText(this, "Error al obtener detalles", Toast.LENGTH_SHORT).show()
         );
-
+        //Agrega la solicitud a la cola de peticiones
         Volley.newRequestQueue(this).add(request);
     }
 }
+

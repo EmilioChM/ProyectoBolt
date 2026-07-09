@@ -25,16 +25,17 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.084" />
 
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_historial"
-        android:layout_width="408dp"
-        android:layout_height="452dp"
+        android:layout_width="279dp"
+        android:layout_height="356dp"
         android:padding="16dp"
         app:layout_constraintBottom_toTopOf="@id/bt_volver_al_inicio"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_productos" />
-
+        app:layout_constraintTop_toBottomOf="@id/tv_productos"
+        app:layout_constraintVertical_bias="0.699" />
 
     <Button
         android:id="@+id/bt_volver_al_inicio"
@@ -50,5 +51,21 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_productos"
-        app:layout_constraintVertical_bias="0.837" />
+        app:layout_constraintVertical_bias="0.87" />
+
+    <TextView
+        android:id="@+id/tvDescripcionVentas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="100dp"
+        android:layout_marginEnd="100dp"
+        android:fontFamily="@font/montserrat"
+        android:text="A continuación se presenta una lista con el registro de ventas realizadas con fecha y valor final de la venta."
+        android:textAlignment="center"
+        android:textColor="#FFFFFF"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.191" />
 </androidx.constraintlayout.widget.ConstraintLayout>

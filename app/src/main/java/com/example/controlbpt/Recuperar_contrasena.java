@@ -74,7 +74,7 @@ public class Recuperar_contrasena extends AppCompatActivity {
 
                     // Enviar correo a la siguiente actividad
                     Intent intent = new Intent(this, ingresarCodigoRecuperacion.class);
-                    intent.putExtra("correo", correo); // 👈 Clave correcta que luego se usa en la siguiente pantalla
+                    intent.putExtra("correo", correo); //Clave correcta que luego se usa en la siguiente pantalla
                     startActivity(intent);
                 },
                 error -> {

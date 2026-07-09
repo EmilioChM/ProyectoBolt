@@ -1,0 +1,308 @@
+const mysql = require('mysql2');
+const express = require('express');
+const cors = require('cors');
+const bcrypt = require('bcrypt');
+const saltRounds = 10;
+const nodemailer = require('nodemailer');
+const crypto = require('crypto');
+
+const app = express();
+const port = 3000;
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Conexión a la base de datos
+const db = mysql.createConnection({
+  host: 'boltdatabase.cr0swaiokdca.us-east-2.rds.amazonaws.com',
+  user: 'Emilio_Moscoso',
+  password: '187711010Ecm-',
+  database: 'boltdb'
+});
+
+db.connect((err) => {
+  if (err) {
+    console.error('Error de conexión a la base de datos:', err.stack);
+    return;
+  }
+  console.log('Conectado a la base de datos');
+});
+
+// Configuración de correo
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: 'boltcontactoclientes@gmail.com',
+    pass: 'jppt pqgk vhsb zfbm' // contraseña de aplicación
+  }
+});
+
+// ---------- ENDPOINTS ---------- //
+
+// Enviar código de recuperación
+app.post('/api/recuperar-contrasena', (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ mensaje: 'Falta el correo electrónico' });
+
+  const sql = 'SELECT * FROM usuarios WHERE email = ? LIMIT 1';
+  db.query(sql, [email], (err, results) => {
+    if (err) return res.status(500).json({ mensaje: 'Error del servidor' });
+    if (results.length === 0) return res.status(404).json({ mensaje: 'Este usuario no existe' });
+
+    db.query('DELETE FROM codigos_recuperacion WHERE email = ?', [email], (err) => {
+      if (err) return res.status(500).json({ mensaje: 'Error al limpiar códigos anteriores' });
+
+      const codigo = Math.floor(100000 + Math.random() * 900000).toString();
+      const creadoEn = new Date();
+
+      db.query(
+        'INSERT INTO codigos_recuperacion (email, codigo, creado_en) VALUES (?, ?, ?)',
+        [email, codigo, creadoEn],
+        (err) => {
+          if (err) return res.status(500).json({ mensaje: 'Error al generar código' });
+
+          const mailOptions = {
+            from: 'boltcontactoclientes@gmail.com',
+            to: email,
+            subject: 'Recuperación de contraseña - BOLT',
+            text: `Tu código de recuperación es: ${codigo}. Este código es válido por 5 minutos.`
+          };
+
+          transporter.sendMail(mailOptions, (error, info) => {
+            if (error) return res.status(500).json({ mensaje: 'Error al enviar correo' });
+            return res.status(200).json({ mensaje: 'Correo enviado correctamente' });
+          });
+        }
+      );
+    });
+  });
+});
+
+// Validar código de recuperación
+app.post('/api/validar-codigo', (req, res) => {
+  const { email, codigo } = req.body;
+  if (!email || !codigo) return res.status(400).json({ mensaje: 'Faltan el correo o el código' });
+
+  const sql = 'SELECT * FROM codigos_recuperacion WHERE email = ? AND codigo = ? LIMIT 1';
+  db.query(sql, [email, codigo], (err, results) => {
+    if (err) return res.status(500).json({ mensaje: 'Error del servidor' });
+    if (results.length === 0) return res.status(404).json({ mensaje: 'Datos ingresados no coinciden' });
+
+    const creadoEn = new Date(results[0].creado_en);
+    const ahora = new Date();
+    const diferenciaMinutos = (ahora - creadoEn) / 60000;
+
+    if (diferenciaMinutos > 5) return res.status(410).json({ mensaje: 'El código ha expirado' });
+
+    db.query('DELETE FROM codigos_recuperacion WHERE email = ?', [email], () => {});
+    return res.status(200).json({ mensaje: 'Código válido' });
+  });
+});
+
+// Crear usuario
+app.post('/api/usuarios', async (req, res) => {
+  const { username, password, email } = req.body;
+  if (!username || !password || !email) return res.status(400).json({ error: 'Faltan datos obligatorios para guardar el usuario' });
+
+  try {
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const sql = 'INSERT INTO usuarios (username, password, email) VALUES (?, ?, ?)';
+    db.query(sql, [username, hashedPassword, email], (err, result) => {
+      if (err) return res.status(500).json({ error: 'Error al crear usuario' });
+      res.status(200).json({ message: 'Usuario creado correctamente', id: result.insertId });
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
+
+// Login
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) return res.status(400).json({ error: 'Faltan datos de usuario o contraseña' });
+
+  const sql = 'SELECT * FROM usuarios WHERE username = ?';
+  db.query(sql, [username], async (err, results) => {
+    if (err) return res.status(500).json({ error: 'Error en el servidor' });
+    if (results.length === 0) return res.status(401).json({ error: 'Usuario no encontrado' });
+
+    const usuario = results[0];
+    const match = await bcrypt.compare(password, usuario.password);
+    if (!match) return res.status(401).json({ error: 'Contraseña incorrecta' });
+
+    res.status(200).json({
+      message: 'Inicio de sesión exitoso',
+      usuario: {
+        id: usuario.id,
+        username: usuario.username,
+        email: usuario.email
+      }
+    });
+  });
+});
+
+// Guardar producto
+app.post('/api/productos', (req, res) => {
+  const { fecha, peso, cantidad, nombre, codigo, valor } = req.body;
+  if (!fecha || !peso || !cantidad || !nombre || !codigo || !valor) {
+    return res.status(400).json({ error: 'Faltan datos obligatorios para guardar el producto' });
+  }
+
+  const sql = 'INSERT INTO productos (fecha_ingreso, peso, cantidad, nombre_producto, codigo, valor) VALUES (?, ?, ?, ?, ?, ?)';
+  db.query(sql, [fecha, peso, cantidad, nombre, codigo, valor], (err, result) => {
+    if (err) return res.status(500).json({ error: 'Error al guardar el producto' });
+    res.status(200).json({ message: 'Producto guardado correctamente', id: result.insertId });
+  });
+});
+
+// Descontar cantidad del inventario
+app.post('/api/descontar_producto', (req, res) => {
+  const { codigo, cantidad } = req.body;
+  if (!codigo || !cantidad) return res.status(400).json({ mensaje: "Código y cantidad son requeridos" });
+
+  const selectQuery = "SELECT cantidad FROM productos WHERE codigo = ?";
+  db.query(selectQuery, [codigo], (err, results) => {
+    if (err) return res.status(500).json({ mensaje: "Error al verificar stock" });
+    if (results.length === 0) return res.status(404).json({ mensaje: "Producto no encontrado" });
+
+    const stockActual = results[0].cantidad;
+    if (stockActual < cantidad) return res.status(400).json({ mensaje: "Stock insuficiente", stockActual });
+
+    const nuevoStock = stockActual - cantidad;
+    const updateQuery = "UPDATE productos SET cantidad = ? WHERE codigo = ?";
+    db.query(updateQuery, [nuevoStock, codigo], (updateErr) => {
+      if (updateErr) return res.status(500).json({ mensaje: "Error al descontar producto" });
+
+      res.json({
+        mensaje: "Cantidad descontada correctamente",
+        stock_restante: nuevoStock,
+        agotado: nuevoStock === 0
+      });
+    });
+  });
+});
+
+// Buscar producto por código o nombre
+app.get('/api/productos/buscar', (req, res) => {
+  const query = req.query.query;
+  if (!query) return res.status(400).json({ error: 'Falta el parámetro query' });
+
+  const sql = `SELECT * FROM productos WHERE codigo = ? OR nombre_producto = ? LIMIT 1`;
+  db.query(sql, [query, query], (err, results) => {
+    if (err) return res.status(500).json({ error: 'Error en consulta' });
+    if (results.length === 0) return res.json({ encontrado: false });
+
+    const producto = results[0];
+    res.json({
+      encontrado: true,
+      producto: {
+        codigo: producto.codigo,
+        nombre_producto: producto.nombre_producto,
+        cantidad: producto.cantidad,
+        valor: producto.valor
+      }
+    });
+  });
+});
+
+// Sumar cantidad a producto existente
+app.put('/api/productos/sumar-cantidad', (req, res) => {
+  const { codigo, cantidad } = req.body;
+  if (!codigo || !cantidad) return res.status(400).json({ mensaje: 'Faltan datos: código o cantidad' });
+
+  const sql = 'UPDATE productos SET cantidad = cantidad + ? WHERE codigo = ?';
+  db.query(sql, [cantidad, codigo], (err, result) => {
+    if (err) return res.status(500).json({ mensaje: 'Error al actualizar cantidad' });
+    if (result.affectedRows === 0) return res.status(404).json({ mensaje: 'Producto no encontrado' });
+
+    return res.status(200).json({ mensaje: 'Cantidad actualizada correctamente' });
+  });
+});
+
+// Obtener producto por código exacto
+app.get('/api/productos/:codigo', (req, res) => {
+  const codigo = req.params.codigo.trim();
+  const sql = 'SELECT * FROM productos WHERE codigo = ? LIMIT 1';
+  db.query(sql, [codigo], (err, results) => {
+    if (err) return res.status(500).json({ error: 'Error en la consulta' });
+    if (results.length > 0) res.json({ existe: true, producto: results[0] });
+    else res.json({ existe: false });
+  });
+});
+
+// Obtener todo el inventario
+app.get('/api/inventario', (req, res) => {
+  const sql = 'SELECT nombre_producto, codigo, cantidad, valor FROM productos';
+  db.query(sql, (err, results) => {
+    if (err) return res.status(500).json({ mensaje: 'Error al obtener inventario' });
+    res.json({ productos: results });
+  });
+});
+
+// Cambiar contraseña
+app.post('/api/cambiar-contrasena', async (req, res) => {
+  let { email, nuevaContrasena } = req.body;
+  if (!email || !nuevaContrasena) return res.status(400).json({ mensaje: 'Faltan datos obligatorios' });
+
+  email = email.trim().toLowerCase();
+
+  try {
+    const sql = 'SELECT * FROM usuarios WHERE email = ? LIMIT 1';
+    db.query(sql, [email], async (err, results) => {
+      if (err || results.length === 0) return res.status(404).json({ mensaje: 'Correo no encontrado' });
+
+      const hashedPassword = await bcrypt.hash(nuevaContrasena, saltRounds);
+      const update = 'UPDATE usuarios SET password = ? WHERE email = ?';
+      db.query(update, [hashedPassword, email], (err) => {
+        if (err) return res.status(500).json({ mensaje: 'Error al actualizar contraseña' });
+        res.status(200).json({ mensaje: 'Contraseña actualizada correctamente' });
+      });
+    });
+  } catch (err) {
+    res.status(500).json({ mensaje: 'Error en el servidor' });
+  }
+});
+
+// Registrar venta en historial
+app.post('/api/registrar-venta', (req, res) => {
+  const { productosVendidos, totalVenta } = req.body;
+  if (!productosVendidos || !Array.isArray(productosVendidos) || !totalVenta) {
+    return res.status(400).json({ mensaje: 'Datos incompletos para registrar la venta' });
+  }
+
+  const productosJSON = JSON.stringify(productosVendidos);
+  const sql = 'INSERT INTO historial_ventas (total_venta, productos) VALUES (?, ?)';
+  db.query(sql, [totalVenta, productosJSON], (err, result) => {
+    if (err) return res.status(500).json({ mensaje: 'Error al guardar la venta' });
+    return res.status(200).json({ mensaje: 'Venta registrada exitosamente', id: result.insertId });
+  });
+});
+
+// Obtener historial de ventas
+app.get('/api/historial-ventas', (req, res) => {
+  const sql = 'SELECT id, fecha_venta, total_venta FROM historial_ventas ORDER BY fecha_venta DESC';
+  db.query(sql, (err, results) => {
+    if (err) return res.status(500).json({ mensaje: 'Error al obtener historial de ventas' });
+    res.json({ historial: results });
+  });
+});
+
+// Obtener productos vendidos en una venta
+app.get('/api/historial-ventas/:id', (req, res) => {
+  const id = req.params.id;
+  const sql = 'SELECT productos FROM historial_ventas WHERE id = ? LIMIT 1';
+  db.query(sql, [id], (err, results) => {
+    if (err) return res.status(500).json({ mensaje: 'Error al consultar productos de venta' });
+    if (results.length === 0) return res.status(404).json({ mensaje: 'Venta no encontrada' });
+
+    const productos = JSON.parse(results[0].productos);
+    res.json({ productos });
+  });
+});
+
+// Iniciar servidor
+app.listen(port, () => {
+  console.log(`Servidor API escuchando en el puerto ${port}`);
+});
+

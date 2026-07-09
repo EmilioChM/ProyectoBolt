@@ -1,6 +1,5 @@
 package com.example.controlbpt;
 
-// Librerias
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -30,8 +29,8 @@ public class confirmacionContrasena extends AppCompatActivity { //Clase para la 
                 startActivity(intent);
             }
         });
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> { //esta parte ajusta los margenes de la vista main
+        //Establece los margenes de la vista main
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;

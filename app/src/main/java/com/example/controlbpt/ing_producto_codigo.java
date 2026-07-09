@@ -77,7 +77,7 @@ public class ing_producto_codigo extends AppCompatActivity {
         });
 
     }
-
+    //se crea la actividad para obtener el nombre del producto
     private void obtenerNombreProducto(String codigo) {
         String url = URL_API + "/api/productos/" + codigo;
 
@@ -109,7 +109,7 @@ public class ing_producto_codigo extends AppCompatActivity {
         queue.add(request);
     }
 
-
+    //se crea la actividad para agregar la cantidad
     private void agregarCantidad(String codigo, int cantidad) {
         String url = URL_API + "/api/productos/sumar-cantidad";
 
